@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Salox-tech: Deploy to Holiday Mode 2027</title>
+  <!-- Google Fonts for crisp modern & retro-arcade feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-sky-top: #0284c7;
+      --bg-sky-mid: #38bdf8;
+      --bg-sky-bot: #fef08a;
+      --accent-red: #ef4444;
+      --accent-gold: #f59e0b;
+      --accent-blue: #009de0;
+      --card-bg: rgba(15, 23, 42, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Rubik', 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #0369a1 0%, #0ea5e9 55%, #fde68a 100%);
+      color: #f8fafc;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Rubik', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Fullscreen responsive wrapper */
+    #app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Game canvas fills the viewport cleanly */
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    /* Top HUD Bar */
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.25);
+    }
+
+    /* Glassy modal cards */
+    .overlay-card {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Bubble Arcade Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 0 #991b1b, 0 12px 24px rgba(239, 68, 68, 0.38);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #991b1b, 0 16px 28px rgba(239, 68, 68, 0.48);
+    }
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #991b1b, 0 4px 10px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 5px 0 #1e3a8a, 0 10px 20px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #1e3a8a, 0 14px 24px rgba(37, 99, 235, 0.45);
+    }
+    .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1e3a8a;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #22c55e 0%, #facc15 55%, #ef4444 100%);
+      transition: width 0.1s linear;
+    }
+
+    /* Subtle festive string lights pulse */
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; filter: brightness(1.2); }
+      50% { opacity: 0.5; filter: brightness(0.8); }
+    }
+    .light-bulb {
+      animation: twinkle 1.8s infinite ease-in-out;
+    }
+
+    /* Scrollable greeting card on very small screens */
+    .greeting-scroll {
+      max-height: 90dvh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.3) transparent;
+    }
+    .greeting-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .greeting-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+    }
+
+    /* Multilingual badge cards */
+    .lang-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .lang-card:hover {
+      background: rgba(255, 255, 255, 0.13);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Full-viewport interactive Canvas -->
+    <canvas id="gameCanvas" aria-label="Salox-tech Holiday Runner Game"></canvas>
+
+    <!-- Top HUD Overlay -->
+    <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3 pt-4 sm:px-6 sm:pt-5">
+      <!-- Company Badge -->
+      <div class="hud-pill pointer-events-auto flex items-center gap-2.5 rounded-2xl px-3.5 py-2">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-red-500 to-amber-500 text-lg shadow-inner">
+          🎅
+        </span>
+        <div class="leading-tight">
+          <div class="font-display text-sm font-bold tracking-wide text-white sm:text-base">
+            Salox-tech
+          </div>
+          <div class="font-mono-code text-[10px] font-semibold text-amber-300 sm:text-xs">
+            Deploy → Holiday 2027
+          </div>
+        </div>
+      </div>
+
+      <!-- Score & Progress toward 2027 -->
+      <div class="hud-pill flex flex-1 max-w-[300px] sm:max-w-[360px] flex-col gap-1 rounded-2xl px-3.5 py-2">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-mono-code font-bold">
+          <span class="text-sky-300">DIST: <span id="scoreVal" class="text-white">0</span> / <span id="targetLabel">2027</span></span>
+          <span class="text-amber-300">BEST: <span id="bestVal" class="text-white">0</span></span>
+        </div>
+        <div class="progress-track h-2 w-full rounded-full">
+          <div id="progressBar" class="progress-fill h-full rounded-full" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Sound Toggle & Quick Greeting Button -->
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="muteBtn" title="Toggle Sound" class="hud-pill flex h-10 w-10 items-center justify-center rounded-2xl text-lg text-white transition hover:scale-105 active:scale-95">
+          🔊
+        </button>
+        <button id="quickCardBtn" title="View Holiday Card" class="hud-pill hidden sm:flex h-10 items-center gap-1.5 rounded-2xl px-3 text-xs font-semibold text-amber-200 transition hover:bg-slate-800/80 active:scale-95">
+          <span>🎁</span> Card
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic Floating Milestone Banner -->
+    <div id="milestoneBanner" class="pointer-events-none fixed top-24 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-900/80 px-4 py-1.5 text-center font-mono-code text-xs font-bold text-amber-300 shadow-lg backdrop-blur-md transition-all duration-300 opacity-0 sm:text-sm">
+      ☀️ Tel Aviv weather: +20°C
+    </div>
+
+    <!-- Bottom Controls Hint (only visible while playing) -->
+    <div id="bottomHint" class="pointer-events-none fixed bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900/65 px-4 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md sm:text-sm">
+      <span>⌨️ Space / ↑ / Click</span>
+      <span class="opacity-40">|</span>
+      <span>📱 Tap to Jump (Double-Jump enabled!)</span>
+    </div>
+
+    <!-- 1. START SCREEN OVERLAY -->
+    <section id="startScreen" class="fixed inset-0 z-30 flex items-center justify-center p-4">
+      <div class="overlay-card w-full max-w-lg rounded-3xl p-6 text-center sm:p-8">
+        <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
+          <span>🇮🇱</span> Tel Aviv Edition • +20°C No Snow
+        </div>
+
+        <h1 class="font-display mb-2 text-3xl font-bold leading-tight text-white sm:text-4xl">
+          Santa DevOps:<br />
+          <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-300 bg-clip-text text-transparent">
+            Deploy to Holiday 2027
+          </span>
+        </h1>
+
+        <p class="mb-5 text-sm leading-relaxed text-slate-300 sm:text-base">
+          Help our <strong class="text-white">Salox-tech</strong> Santa DevOps sprint along the Tel Aviv promenade to reach <span class="font-mono-code font-bold text-amber-300">2027</span> and unlock the international Holiday Greeting!
+        </p>
+
+        <!-- Quick Visual Legend -->
+        <div class="mb-6 grid grid-cols-2 gap-2.5 text-left text-xs sm:text-sm">
+          <div class="rounded-2xl border border-rose-400/25 bg-rose-500/10 p-3">
+            <div class="mb-1 font-bold text-rose-300">🚨 Jump Over Hazards</div>
+            <div class="text-slate-300">502 Errors, OOMKilled, Friday Deploys, Wolt Stacks, Scooters & TLV Cats</div>
+          </div>
+          <div class="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-3">
+            <div class="mb-1 font-bold text-emerald-300">🍩 Collect Goodies</div>
+            <div class="text-slate-300">Sufganiyot, Hafuch Coffee, Hummus Bowls, LGTM Badges & Gifts</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <button id="startBtn" class="btn-primary font-display rounded-2xl px-8 py-3.5 text-lg font-bold tracking-wide">
+            🚀 Start Deploy
+          </button>
+          <button id="skipToGreetingBtnStart" class="btn-ghost rounded-2xl px-5 py-3 text-sm font-semibold">
+            🎁 Skip to Greeting
+          </button>
+        </div>
+
+        <p class="mt-4 font-mono-code text-[11px] text-slate-400">
+          Desktop: Space / ↑ / Click &nbsp;•&nbsp; Mobile: Tap anywhere (Double-Jump!)
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. GAME OVER / INCIDENT SCREEN -->
+    <section id="gameOverScreen" class="fixed inset-0 z-30 hidden items-center justify-center p-4">
+      <div class="overlay-card w-full max-w-md rounded-3xl p-6 text-center sm:p-7">
+        <div class="mb-2 text-5xl">🔥</div>
+        <div class="mb-1 font-mono-code text-xs font-bold uppercase tracking-widest text-rose-400">
+          SEV-1 INCIDENT TRIGGERED
+        </div>
+        <h2 id="crashTitle" class="font-display mb-2 text-2xl font-bold text-white sm:text-3xl">
+          PagerDuty is waking you up!
+        </h2>
+        <p id="crashDetail" class="mb-5 text-sm text-slate-300 sm:text-base">
+          You tripped over a Friday Deploy right on the promenade.
+        </p>
+
+        <div class="mb-6 flex items-center justify-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-3.5 font-mono-code">
+          <div>
+            <div class="text-[11px] text-slate-400">PROGRESS</div>
+            <div class="text-xl font-bold text-amber-300"><span id="finalScore">0</span> / 2027</div>
+          </div>
+          <div class="h-8 w-px bg-white/15"></div>
+          <div>
+            <div class="text-[11px] text-slate-400">HIGH SCORE</div>
+            <div class="text-xl font-bold text-sky-300" id="finalBest">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <button id="retryBtn" class="btn-primary font-display rounded-2xl px-7 py-3 text-base font-bold">
+            🔧 Retry / Hotfix
+          </button>
+          <button id="skipToGreetingBtnOver" class="btn-secondary font-display rounded-2xl px-5 py-3 text-sm font-bold">
+            🎁 Skip to Greeting
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VICTORY / MULTILINGUAL GREETING SCREEN -->
+    <section id="victoryScreen" class="fixed inset-0 z-30 hidden items-center justify-center p-3 sm:p-5">
+      <div class="overlay-card greeting-scroll w-full max-w-2xl rounded-3xl p-5 text-center sm:p-8">
+        <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-4 py-1 font-mono-code text-xs font-bold text-emerald-300">
+          ✅ PIPELINE GREEN • STATUS 200 OK
+        </div>
+
+        <h2 class="font-display mb-2 text-3xl font-bold leading-tight text-white sm:text-4xl">
+          🎉 Holiday Mode Activated! <span class="text-amber-300">2027</span>
+        </h2>
+
+        <p class="mx-auto mb-5 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+          Season's Greetings from sunny Tel Aviv to our amazing <strong class="text-sky-300">Salox-tech</strong> team!
+          No snow here—just <span class="font-semibold text-amber-300">+20°C</span>, fresh hummus, sufganiyot, and zero-downtime vibes.
+          Wishing you no prod alerts, green pipelines, and an awesome New Year!
+        </p>
+
+        <!-- Multilingual Greetings Grid -->
+        <div class="mb-6 grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">
+          <!-- English -->
+          <div class="lang-card rounded-2xl p-3.5 sm:col-span-2 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">🌍 English</div>
+              <div class="font-display text-base font-bold text-white sm:text-lg">
+                Happy New Year 2027 & Merry Christmas!
+              </div>
+            </div>
+            <span class="text-2xl">🎄</span>
+          </div>
+
+          <!-- Russian -->
+          <div class="lang-card rounded-2xl p-3.5">
+            <div class="mb-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">🇷🇺 Русский</div>
+            <div class="text-sm font-bold text-white">
+              С Новым годом и Рождеством!
+            </div>
+            <div class="text-xs text-slate-300">(Без падений прода! 🚀)</div>
+          </div>
+
+          <!-- Hebrew (RTL) -->
+          <div class="lang-card rounded-2xl p-3.5 text-right" dir="rtl">
+            <div class="mb-0.5 text-[11px] font-bold uppercase tracking-wider text-sky-300">🇮🇱 עברית</div>
+            <div class="text-sm font-bold text-white">
+              שנה אזרחית טובה וחגים שמחים!
+            </div>
+            <div class="text-xs text-slate-300" dir="ltr">(Shana Ezrahit Tova!)</div>
+          </div>
+
+          <!-- Greek -->
+          <div class="lang-card rounded-2xl p-3.5">
+            <div class="mb-0.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300">🇬🇷 Ελληνικά</div>
+            <div class="text-sm font-bold text-white">
+              Καλή Χρονιά & Καλά Χριστούγεννα!
+            </div>
+            <div class="text-xs text-slate-300">(Kali Chronia!)</div>
+          </div>
+
+          <!-- Hindi -->
+          <div class="lang-card rounded-2xl p-3.5">
+            <div class="mb-0.5 text-[11px] font-bold uppercase tracking-wider text-orange-300">🇮🇳 हिन्दी</div>
+            <div class="text-sm font-bold text-white">
+              नया साल और क्रिसमस मुबारक हो!
+            </div>
+            <div class="text-xs text-slate-300">(Naya Saal Mubarak Ho!)</div>
+          </div>
+        </div>
+
+        <!-- Score badge -->
+        <div class="mb-5 font-mono-code text-xs text-slate-300">
+          Final Distance: <span class="font-bold text-amber-300" id="victoryScore">2027</span> &nbsp;•&nbsp;
+          From Tel Aviv with ❤️ & Hummus — <span class="text-white font-bold">Salox-tech IT</span>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <button id="endlessBtn" class="btn-primary font-display rounded-2xl px-6 py-3 text-base font-bold">
+            ♾️ Play Again (Endless Mode)
+          </button>
+          <button id="replay2027Btn" class="btn-secondary font-display rounded-2xl px-6 py-3 text-base font-bold">
+            🔄 Replay for 2027
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * SALOX-TECH: DEPLOY TO HOLIDAY MODE 2027
+     * Single-file HTML5 Canvas Arcade Runner with Web Audio API & Responsive UI
+     * =========================================================================
+     */
+
+    (() => {
+      // --- DOM References ---
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const scoreValEl = document.getElementById('scoreVal');
+      const bestValEl = document.getElementById('bestVal');
+      const targetLabelEl = document.getElementById('targetLabel');
+      const progressBarEl = document.getElementById('progressBar');
+      const milestoneBannerEl = document.getElementById('milestoneBanner');
+      const bottomHintEl = document.getElementById('bottomHint');
+
+      const startScreen = document.getElementById('startScreen');
+      const gameOverScreen = document.getElementById('gameOverScreen');
+      const victoryScreen = document.getElementById('victoryScreen');
+
+      const crashTitleEl = document.getElementById('crashTitle');
+      const crashDetailEl = document.getElementById('crashDetail');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalBestEl = document.getElementById('finalBest');
+      const victoryScoreEl = document.getElementById('victoryScore');
+
+      const startBtn = document.getElementById('startBtn');
+      const retryBtn = document.getElementById('retryBtn');
+      const endlessBtn = document.getElementById('endlessBtn');
+      const replay2027Btn = document.getElementById('replay2027Btn');
+      const muteBtn = document.getElementById('muteBtn');
+      const quickCardBtn = document.getElementById('quickCardBtn');
+      const skipToGreetingBtnStart = document.getElementById('skipToGreetingBtnStart');
+      const skipToGreetingBtnOver = document.getElementById('skipToGreetingBtnOver');
+
+      // --- Game Constants & State ---
+      const TARGET_SCORE = 2027;
+      const STORAGE_KEY = 'salox_tech_holiday_2027_best';
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let groundY = height * 0.78;
+
+      // Game states: 'start', 'playing', 'gameover', 'victory'
+      let gameState = 'start';
+      let endlessMode = false;
+
+      let score = 0;
+      let highScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+      let gameSpeed = 380; // px per second
+      let lastTime = 0;
+      let elapsedTime = 0;
+      let spawnTimer = 0;
+      let collectTimer = 0;
+      let lastMilestone = 0;
+      let milestoneTimeout = null;
+
+      // Visual Parallax offsets
+      let scrollFar = 0;
+      let scrollMid = 0;
+      let scrollNear = 0;
+
+      // Entities arrays
+      let obstacles = [];
+      let collectibles = [];
+      let floatingTexts = [];
+      let confetti = [];
+      let clouds = [];
+      let sparkles = [];
+
+      // Player: Santa DevOps
+      const player = {
+        x: 110,
+        y: 0,
+        w: 44,
+        h: 64,
+        vy: 0,
+        gravity: 2150,
+        jumpForce: -780,
+        doubleJumpForce: -690,
+        grounded: true,
+        jumpsUsed: 0,
+        maxJumps: 2,
+        runCycle: 0,
+        squash: 1,
+        stretch: 1,
+      };
+
+      // --- Web Audio API Synthesizer (No external MP3s needed) ---
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', vol = 0.12, endFreq = null) {
+        if (muted || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function sfxJump(isDouble = false) {
+        ensureAudio();
+        if (isDouble) {
+          playTone(440, 0.14, 'triangle', 0.12, 740);
+        } else {
+          playTone(280, 0.13, 'triangle', 0.13, 560);
+        }
+      }
+
+      function sfxCollect() {
+        ensureAudio();
+        playTone(660, 0.08, 'sine', 0.11);
+        setTimeout(() => playTone(880, 0.14, 'sine', 0.11), 55);
+      }
+
+      function sfxCrash() {
+        ensureAudio();
+        playTone(180, 0.25, 'sawtooth', 0.15, 55);
+        setTimeout(() => playTone(110, 0.3, 'square', 0.12, 40), 70);
+      }
+
+      function sfxVictory() {
+        ensureAudio();
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 120, 240, 380, 520, 640];
+        notes.forEach((n, i) => {
+          setTimeout(() => playTone(n, i === notes.length - 1 ? 0.55 : 0.14, 'triangle', 0.14), times[i]);
+        });
+      }
+
+      // --- Responsive Resize ---
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        groundY = Math.round(height * 0.78);
+        player.x = Math.max(58, Math.min(130, width * 0.18));
+        if (player.grounded || player.y > groundY - player.h) {
+          player.y = groundY - player.h;
+        }
+      }
+
+      // --- Initialize Background Props ---
+      function initEnvironment() {
+        clouds = [];
+        for (let i = 0; i < 6; i++) {
+          clouds.push({
+            x: Math.random() * width * 1.2,
+            y: height * (0.1 + Math.random() * 0.25),
+            scale: 0.65 + Math.random() * 0.85,
+            speed: 14 + Math.random() * 20,
+          });
+        }
+        sparkles = [];
+        for (let i = 0; i < 22; i++) {
+          sparkles.push({
+            x: Math.random() * width,
+            y: Math.random() * groundY,
+            r: 1.5 + Math.random() * 2.5,
+            vy: 15 + Math.random() * 25,
+            color: ['#fef08a', '#ffffff', '#fda4af', '#bae6fd'][i % 4],
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+
+      // --- Confetti System ---
+      function spawnConfetti(count = 130) {
+        const colors = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6', '#ffffff', '#fb923c'];
+        for (let i = 0; i < count; i++) {
+          confetti.push({
+            x: Math.random() * width,
+            y: -20 - Math.random() * height * 0.6,
+            vx: (Math.random() - 0.5) * 180,
+            vy: 110 + Math.random() * 220,
+            size: 6 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 8,
+            shape: Math.random() > 0.4 ? 'rect' : 'circle',
+          });
+        }
+      }
+
+      // --- Milestone Banner Helper ---
+      const milestoneMessages = [
+        { at: 200, text: '☀️ Tel Aviv weather: +20°C (No snow detected)' },
+        { at: 450, text: '🥙 Deploying fresh hummus to production...' },
+        { at: 750, text: '✅ No prod alerts yet! Keep going!' },
+        { at: 1050, text: '🍩 Warning: High Sufganiyot sugar levels!' },
+        { at: 1350, text: '🚫 Rollback disabled. Full speed to 2027!' },
+        { at: 1700, text: '🎄 Almost there! Slack set to Vacation Mode...' },
+      ];
+
+      function showBanner(text, duration = 2600) {
+        milestoneBannerEl.textContent = text;
+        milestoneBannerEl.style.opacity = '1';
+        milestoneBannerEl.style.transform = 'translate(-50%, 0)';
+        if (milestoneTimeout) clearTimeout(milestoneTimeout);
+        milestoneTimeout = setTimeout(() => {
+          milestoneBannerEl.style.opacity = '0';
+          milestoneBannerEl.style.transform = 'translate(-50%, -8px)';
+        }, duration);
+      }
+
+      // --- Floating Text Popups ---
+      function addFloatingText(x, y, text, color = '#fef08a') {
+        floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          vy: -65,
+          life: 1,
+        });
+      }
+
+      // --- Hazard & Collectible Definitions ---
+      const hazardTypes = [
+        { id: '502', label: '502', sub: 'Bad Gateway', w: 50, h: 52, title: '502 Bad Gateway!', detail: 'The load balancer choked right by Gordon Beach.' },
+        { id: 'oom', label: 'OOMKilled', sub: 'Pod Crashed', w: 58, h: 48, title: 'OOMKilled!', detail: 'Too many sufganiyot in your container memory limit.' },
+        { id: 'friday', label: 'Friday', sub: 'Deploy?', w: 54, h: 58, title: 'Friday Deploy!', detail: 'Never push to prod before Shabbat & Holidays!' },
+        { id: 'wolt', label: 'Wolt', sub: 'Stack', w: 48, h: 58, title: 'Wolt Box Avalanche!', detail: 'Someone ordered hummus for the entire office.' },
+        { id: 'scooter', label: 'Scooter', sub: 'Parked', w: 58, h: 46, title: 'Rogue E-Scooter!', detail: 'Classic Tel Aviv sidewalk parking obstacle.' },
+        { id: 'cat', label: 'Cat', sub: 'Chilling', w: 50, h: 38, title: 'TLV Street Cat!', detail: 'He refused to move from his sunny spot.' },
+      ];
+
+      const collectibleTypes = [
+        { id: 'sufganiya', label: '+50 Sugar Boost!', points: 50, color: '#fda4af' },
+        { id: 'hafuch', label: '+50 Caffeine!', points: 50, color: '#fde68a' },
+        { id: 'lgtm', label: '+100 Approved!', points: 100, color: '#86efac' },
+        { id: 'hummus', label: '+75 Good Vibes!', points: 75, color: '#fef08a' },
+        { id: 'gift', label: '+100 Festive!', points: 100, color: '#f9a8d4' },
+      ];
+
+      function spawnObstacle() {
+        const type = hazardTypes[Math.floor(Math.random() * hazardTypes.length)];
+        obstacles.push({
+          ...type,
+          x: width + 40,
+          y: groundY - type.h,
+          passed: false,
+        });
+      }
+
+      function spawnCollectible() {
+        const type = collectibleTypes[Math.floor(Math.random() * collectibleTypes.length)];
+        const floatHeights = [groundY - 46, groundY - 108, groundY - 148];
+        const y = floatHeights[Math.floor(Math.random() * floatHeights.length)];
+        collectibles.push({
+          ...type,
+          x: width + 60,
+          y,
+          r: 18,
+          bobOffset: Math.random() * Math.PI * 2,
+          collected: false,
+        });
+      }
+
+      // --- Controls ---
+      function jump() {
+        if (gameState !== 'playing') return;
+        ensureAudio();
+        if (player.grounded) {
+          player.vy = player.jumpForce;
+          player.grounded = false;
+          player.jumpsUsed = 1;
+          player.squash = 0.82;
+          player.stretch = 1.22;
+          sfxJump(false);
+        } else if (player.jumpsUsed < player.maxJumps) {
+          player.vy = player.doubleJumpForce;
+          player.jumpsUsed = 2;
+          player.squash = 0.85;
+          player.stretch = 1.18;
+          addFloatingText(player.x + 20, player.y, 'git push --force!', '#7dd3fc');
+          sfxJump(true);
+        }
+      }
+
+      function startGame(isEndless = false) {
+        ensureAudio();
+        endlessMode = isEndless;
+        gameState = 'playing';
+        score = 0;
+        gameSpeed = 385;
+        spawnTimer = 1.05;
+        collectTimer = 0.8;
+        lastMilestone = 0;
+        obstacles = [];
+        collectibles = [];
+        floatingTexts = [];
+        confetti = [];
+
+        player.y = groundY - player.h;
+        player.vy = 0;
+        player.grounded = true;
+        player.jumpsUsed = 0;
+        player.squash = 1;
+        player.stretch = 1;
+
+        targetLabelEl.textContent = endlessMode ? '∞' : TARGET_SCORE;
+        startScreen.classList.add('hidden');
+        gameOverScreen.classList.add('hidden');
+        victoryScreen.classList.add('hidden');
+        gameOverScreen.classList.remove('flex');
+        victoryScreen.classList.remove('flex');
+        bottomHintEl.classList.remove('hidden');
+        bottomHintEl.classList.add('flex');
+
+        showBanner(endlessMode ? '♾️ Endless Mode Activated!' : '🚀 Deploying to Holiday Mode 2027...');
+      }
+
+      function triggerGameOver(hazard) {
+        gameState = 'gameover';
+        sfxCrash();
+        bottomHintEl.classList.add('hidden');
+        bottomHintEl.classList.remove('flex');
+
+        const displayScore = Math.floor(score);
+        if (displayScore > highScore) {
+          highScore = displayScore;
+          localStorage.setItem(STORAGE_KEY, String(highScore));
+        }
+
+        crashTitleEl.textContent = hazard ? `Incident: ${hazard.title}` : 'PagerDuty is waking you up!';
+        crashDetailEl.textContent = hazard ? hazard.detail : 'Something broke right before the holiday party.';
+        finalScoreEl.textContent = displayScore;
+        finalBestEl.textContent = highScore;
+
+        gameOverScreen.classList.remove('hidden');
+        gameOverScreen.classList.add('flex');
+        updateHUD();
+      }
+
+      function triggerVictory() {
+        gameState = 'victory';
+        sfxVictory();
+        bottomHintEl.classList.add('hidden');
+        bottomHintEl.classList.remove('flex');
+
+        const finalVal = Math.max(TARGET_SCORE, Math.floor(score));
+        if (finalVal > highScore) {
+          highScore = finalVal;
+          localStorage.setItem(STORAGE_KEY, String(highScore));
+        }
+        victoryScoreEl.textContent = finalVal;
+        spawnConfetti(160);
+
+        startScreen.classList.add('hidden');
+        gameOverScreen.classList.add('hidden');
+        gameOverScreen.classList.remove('flex');
+        victoryScreen.classList.remove('hidden');
+        victoryScreen.classList.add('flex');
+        updateHUD();
+      }
+
+      function updateHUD() {
+        const displayScore = Math.floor(score);
+        scoreValEl.textContent = displayScore;
+        bestValEl.textContent = highScore;
+        const pct = endlessMode ? 100 : Math.min(100, (displayScore / TARGET_SCORE) * 100);
+        progressBarEl.style.width = `${pct}%`;
+      }
+
+      // --- Collision Check (forgiving hitbox for great feel) ---
+      function intersects(ax, ay, aw, ah, bx, by, bw, bh) {
+        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+      }
+
+      // --- Drawing Routines ---
+
+      function drawBackground() {
+        // Bright Sunny Tel Aviv Sky
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+        skyGrad.addColorStop(0, '#0284c7');
+        skyGrad.addColorStop(0.55, '#38bdf8');
+        skyGrad.addColorStop(1, '#fef08a');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, groundY);
+
+        // Big Smiling Sun with Sunglasses
+        const sunX = width * 0.82;
+        const sunY = height * 0.2;
+        const sunR = Math.min(54, Math.max(34, width * 0.055));
+
+        // Sun glow
+        const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.6, sunX, sunY, sunR * 2.4);
+        glow.addColorStop(0, 'rgba(254, 240, 138, 0.7)');
+        glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sun body
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cool Sunglasses on the sun
+        ctx.fillStyle = '#0f172a';
+        const gY = sunY - sunR * 0.14;
+        ctx.beginPath();
+        ctx.roundRect(sunX - sunR * 0.56, gY, sunR * 0.48, sunR * 0.34, 6);
+        ctx.roundRect(sunX + sunR * 0.08, gY, sunR * 0.48, sunR * 0.34, 6);
+        ctx.fill();
+        ctx.fillRect(sunX - sunR * 0.1, gY + 4, sunR * 0.2, 4);
+        // Lens glare
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fillRect(sunX - sunR * 0.44, gY + 4, sunR * 0.14, 3);
+        ctx.fillRect(sunX + sunR * 0.2, gY + 4, sunR * 0.14, 3);
+        // Sun smile
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY + sunR * 0.18, sunR * 0.28, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // Fluffy Clouds
+        clouds.forEach((c) => {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 20 * c.scale, 0, Math.PI * 2);
+          ctx.arc(c.x + 22 * c.scale, c.y - 10 * c.scale, 24 * c.scale, 0, Math.PI * 2);
+          ctx.arc(c.x + 48 * c.scale, c.y, 18 * c.scale, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Subtle Tel Aviv Skyline Silhouette (Azrieli-style round/triangle/square towers)
+        const skylineBase = groundY - 54;
+        ctx.fillStyle = 'rgba(14, 116, 144, 0.22)';
+        const tileW = 460;
+        const offsetFar = -(scrollFar % tileW);
+        for (let x = offsetFar - tileW; x < width + tileW; x += tileW) {
+          // Square tower
+          ctx.fillRect(x + 20, skylineBase - 95, 36, 95);
+          // Tall Azrieli-like tower
+          ctx.fillRect(x + 70, skylineBase - 135, 34, 135);
+          // Triangular top tower
+          ctx.fillRect(x + 120, skylineBase - 110, 32, 110);
+          ctx.beginPath();
+          ctx.moveTo(x + 120, skylineBase - 110);
+          ctx.lineTo(x + 136, skylineBase - 140);
+          ctx.lineTo(x + 152, skylineBase - 110);
+          ctx.closePath();
+          ctx.fill();
+          // Medium residential blocks (Bauhaus White City vibe)
+          ctx.fillRect(x + 185, skylineBase - 62, 52, 62);
+          ctx.fillRect(x + 255, skylineBase - 82, 42, 82);
+          ctx.fillRect(x + 320, skylineBase - 55, 65, 55);
+          ctx.fillRect(x + 400, skylineBase - 98, 40, 98);
+        }
+
+        // Mediterranean Sea Strip
+        const seaY = groundY - 54;
+        const seaGrad = ctx.createLinearGradient(0, seaY, 0, groundY - 22);
+        seaGrad.addColorStop(0, '#0369a1');
+        seaGrad.addColorStop(1, '#06b6d4');
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, seaY, width, 34);
+
+        // Gentle waves
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 24) {
+          const waveY = seaY + 18 + Math.sin((x + scrollMid * 0.6) * 0.04) * 3.5;
+          if (x === 0) ctx.moveTo(x, waveY);
+          else ctx.lineTo(x, waveY);
+        }
+        ctx.stroke();
+
+        // Warm Sand Strip behind promenade
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(0, groundY - 24, width, 24);
+
+        // Palm Trees (Mid parallax)
+        const palmGap = 280;
+        const offsetMid = -(scrollMid % palmGap);
+        for (let x = offsetMid - palmGap; x < width + palmGap; x += palmGap) {
+          drawPalmTree(x + 60, groundY - 12, 0.9);
+          drawPalmTree(x + 205, groundY - 14, 0.72);
+        }
+
+        // Tel Aviv Promenade Sidewalk
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, groundY, width, height - groundY);
+        // Sidewalk curb accent
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(0, groundY, width, 8);
+        // Tiled promenade lines
+        const tileStep = 64;
+        const offsetNear = -(scrollNear % tileStep);
+        ctx.fillStyle = '#b1bcc9';
+        for (let x = offsetNear - tileStep; x < width + tileStep; x += tileStep) {
+          ctx.fillRect(x, groundY + 8, 3, 28);
+          ctx.fillRect(x + 24, groundY + 36, 3, 30);
+        }
+
+        // Warm beachy sand bottom edge
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, groundY + 62, width, Math.max(0, height - (groundY + 62)));
+
+        // Subtle holiday sparkle dust (instead of heavy snow)
+        sparkles.forEach((s) => {
+          const alpha = 0.45 + 0.45 * Math.sin(elapsedTime * 3 + s.phase);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Festive twinkling string lights across the very top
+        drawStringLights();
+      }
+
+      function drawPalmTree(x, baseY, scale) {
+        ctx.save();
+        ctx.translate(x, baseY);
+        ctx.scale(scale, scale);
+
+        // Curved trunk
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(10, -45, -4, -96);
+        ctx.stroke();
+
+        // Fronds
+        ctx.translate(-4, -96);
+        ctx.fillStyle = '#15803d';
+        const angles = [-2.5, -1.9, -1.1, -0.4, 0.25, 0.85];
+        angles.forEach((ang) => {
+          ctx.save();
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.ellipse(24, 0, 26, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function drawStringLights() {
+        const yBase = 8;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, yBase);
+        for (let x = 0; x <= width; x += 60) {
+          ctx.quadraticCurveTo(x + 30, yBase + 16, x + 60, yBase);
+        }
+        ctx.stroke();
+
+        const bulbColors = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'];
+        for (let i = 0, x = 30; x < width; i++, x += 60) {
+          const glowOn = Math.sin(elapsedTime * 4 + i * 1.3) > 0;
+          const col = bulbColors[i % bulbColors.length];
+          ctx.fillStyle = col;
+          ctx.globalAlpha = glowOn ? 1 : 0.45;
+          ctx.beginPath();
+          ctx.arc(x, yBase + 10, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawSantaDevOps() {
+        const px = player.x;
+        const py = player.y;
+        const cx = px + player.w / 2;
+        const bottom = py + player.h;
+
+        ctx.save();
+        ctx.translate(cx, bottom);
+        ctx.scale(player.squash, player.stretch);
+
+        // Ground shadow
+        const distFromGround = Math.max(0, groundY - (py + player.h));
+        const shadowScale = Math.max(0.35, 1 - distFromGround / 220);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(0, distFromGround + 2, 22 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const legSwing = player.grounded ? Math.sin(player.runCycle) * 11 : 9;
+
+        // Legs + Flip-flops
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#fdba74'; // tanned skin
+
+        // Back leg
+        ctx.beginPath();
+        ctx.moveTo(-4, -20);
+        ctx.lineTo(-4 - legSwing, -3);
+        ctx.stroke();
+        // Flip-flop
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(-10 - legSwing, -4, 15, 5);
+
+        // Front leg
+        ctx.beginPath();
+        ctx.moveTo(4, -20);
+        ctx.lineTo(4 + legSwing, -3);
+        ctx.stroke();
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(-2 + legSwing, -4, 15, 5);
+
+        // Shorts (casual summer blue/red)
+        ctx.fillStyle = '#1e3a8a';
+        ctx.beginPath();
+        ctx.roundRect(-14, -28, 28, 12, 4);
+        ctx.fill();
+
+        // T-shirt (Red festive DevOps tee)
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.roundRect(-15, -48, 30, 23, 6);
+        ctx.fill();
+        // Cute small white label on tee
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 7px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('</>', 0, -34);
+
+        // Head
+        ctx.fillStyle = '#fdba74';
+        ctx.beginPath();
+        ctx.arc(0, -56, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // White Santa Beard
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(2, -51, 10, 0, Math.PI);
+        ctx.fill();
+
+        // Sunglasses
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-1, -60, 12, 5);
+
+        // Santa Hat
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(-12, -62);
+        ctx.lineTo(12, -62);
+        ctx.lineTo(-4, -80);
+        ctx.closePath();
+        ctx.fill();
+        // Hat trim & pom-pom
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-13, -65, 26, 6, 3);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-6, -80, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Open Laptop held forward (glowing screen!)
+        ctx.save();
+        ctx.translate(16, -34);
+        // Screen glow
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.roundRect(2, -13, 14, 12, 2);
+        ctx.fill();
+        // Laptop base
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-4, -2, 18, 4);
+        // Screen border
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(2, -13, 14, 12);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawObstacle(o) {
+        ctx.save();
+        ctx.translate(o.x, o.y);
+
+        // Shadow
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(o.w / 2, o.h + 2, o.w * 0.45, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (o.id === '502') {
+          // Burning red server error box
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.roundRect(0, 0, o.w, o.h, 8);
+          ctx.fill();
+          ctx.strokeStyle = '#fecaca';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // Flame tip
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(o.w / 2, -3, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 15px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('502', o.w / 2, 24);
+          ctx.font = 'bold 8px sans-serif';
+          ctx.fillText('ERROR', o.w / 2, 38);
+        } else if (o.id === 'oom') {
+          // OOMKilled container
+          ctx.fillStyle = '#7c3aed';
+          ctx.beginPath();
+          ctx.roundRect(0, 0, o.w, o.h, 7);
+          ctx.fill();
+          ctx.strokeStyle = '#ddd6fe';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('OOM', o.w / 2, 20);
+          ctx.fillText('KILLED', o.w / 2, 34);
+        } else if (o.id === 'friday') {
+          // Warning triangle sign
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(o.w / 2, 0);
+          ctx.lineTo(o.w, o.h);
+          ctx.lineTo(0, o.h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('FRI', o.w / 2, 34);
+          ctx.fillText('DEPLOY?', o.w / 2, 46);
+        } else if (o.id === 'wolt') {
+          // Stacked blue Wolt delivery boxes
+          ctx.fillStyle = '#009de0';
+          ctx.beginPath();
+          ctx.roundRect(4, 0, o.w - 8, 28, 6);
+          ctx.roundRect(0, 28, o.w, 30, 6);
+          ctx.fill();
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Wolt', o.w / 2, 19);
+          ctx.fillText('Wolt', o.w / 2, 47);
+        } else if (o.id === 'scooter') {
+          // Electric scooter
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 4;
+          // Deck
+          ctx.beginPath();
+          ctx.moveTo(8, o.h - 10);
+          ctx.lineTo(o.w - 10, o.h - 10);
+          ctx.stroke();
+          // Stem & handlebar
+          ctx.strokeStyle = '#10b981';
+          ctx.beginPath();
+          ctx.moveTo(o.w - 12, o.h - 10);
+          ctx.lineTo(o.w - 6, 4);
+          ctx.lineTo(o.w - 18, 4);
+          ctx.stroke();
+          // Wheels
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(12, o.h - 6, 7, 0, Math.PI * 2);
+          ctx.arc(o.w - 12, o.h - 6, 7, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (o.id === 'cat') {
+          // Cute Tel Aviv chilling stray cat
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.roundRect(6, 12, o.w - 12, o.h - 12, 10);
+          ctx.fill();
+          // Ears
+          ctx.beginPath();
+          ctx.moveTo(10, 14);
+          ctx.lineTo(14, 2);
+          ctx.lineTo(20, 12);
+          ctx.moveTo(22, 12);
+          ctx.lineTo(28, 2);
+          ctx.lineTo(32, 14);
+          ctx.fill();
+          // Tail curled
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(o.w - 8, o.h - 8);
+          ctx.quadraticCurveTo(o.w + 4, o.h - 18, o.w - 4, o.h - 24);
+          ctx.stroke();
+          // Sleepy eyes
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(14, 22);
+          ctx.lineTo(19, 22);
+          ctx.moveTo(23, 22);
+          ctx.lineTo(28, 22);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawCollectible(c) {
+        const bob = Math.sin(elapsedTime * 4.5 + c.bobOffset) * 5;
+        ctx.save();
+        ctx.translate(c.x, c.y + bob);
+
+        // Soft glow ring
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, c.r + 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (c.id === 'sufganiya') {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(0, 0, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, -4, 12, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(0, -8, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (c.id === 'hafuch') {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.roundRect(-10, -10, 20, 22, 4);
+          ctx.fill();
+          ctx.fillStyle = '#92400e';
+          ctx.fillRect(-10, -4, 20, 8);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-12, -13, 24, 4);
+        } else if (c.id === 'lgtm') {
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath();
+          ctx.roundRect(-21, -12, 42, 24, 8);
+          ctx.fill();
+          ctx.strokeStyle = '#bbf7d0';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('LGTM', 0, 4);
+        } else if (c.id === 'hummus') {
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.arc(0, 2, 16, 0, Math.PI);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 15, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#65a30d';
+          ctx.beginPath();
+          ctx.arc(-4, 1, 2.5, 0, Math.PI * 2);
+          ctx.arc(4, 2, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (c.id === 'gift') {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.roundRect(-13, -12, 26, 24, 4);
+          ctx.fill();
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-3, -12, 6, 24);
+          ctx.fillRect(-13, -3, 26, 6);
+        }
+
+        ctx.restore();
+      }
+
+      // --- Main Game Loop ---
+      function update(dt) {
+        elapsedTime += dt;
+
+        // Ambient clouds & sparkles
+        clouds.forEach((c) => {
+          c.x -= c.speed * dt;
+          if (c.x < -120) c.x = width + 80;
+        });
+        sparkles.forEach((s) => {
+          s.y += s.vy * dt;
+          if (s.y > groundY) {
+            s.y = -10;
+            s.x = Math.random() * width;
+          }
+        });
+
+        // Update Confetti
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const cf = confetti[i];
+          cf.x += cf.vx * dt;
+          cf.y += cf.vy * dt;
+          cf.rot += cf.vrot * dt;
+          if (cf.y > height + 40) {
+            if (gameState === 'victory') {
+              cf.y = -20;
+              cf.x = Math.random() * width;
+            } else {
+              confetti.splice(i, 1);
+            }
+          }
+        }
+
+        // Scroll background smoothly on start screen too
+        if (gameState === 'start') {
+          scrollFar += 18 * dt;
+          scrollMid += 60 * dt;
+          scrollNear += 140 * dt;
+          player.runCycle += 10 * dt;
+          return;
+        }
+
+        if (gameState !== 'playing') return;
+
+        // Increase difficulty slightly over time
+        gameSpeed = Math.min(720, gameSpeed + 8 * dt);
+        score += dt * 42; // Reaches 2027 in ~35-40 seconds including bonuses!
+
+        scrollFar += gameSpeed * 0.14 * dt;
+        scrollMid += gameSpeed * 0.42 * dt;
+        scrollNear += gameSpeed * dt;
+
+        // Milestone messages
+        for (const m of milestoneMessages) {
+          if (score >= m.at && lastMilestone < m.at) {
+            lastMilestone = m.at;
+            showBanner(m.text);
+          }
+        }
+
+        // Player Physics
+        player.vy += player.gravity * dt;
+        player.y += player.vy * dt;
+        if (player.y >= groundY - player.h) {
+          player.y = groundY - player.h;
+          player.vy = 0;
+          if (!player.grounded) {
+            player.squash = 1.18;
+            player.stretch = 0.85;
+          }
+          player.grounded = true;
+          player.jumpsUsed = 0;
+        } else {
+          player.grounded = false;
+        }
+
+        // Smooth squash & stretch recovery
+        player.squash += (1 - player.squash) * 14 * dt;
+        player.stretch += (1 - player.stretch) * 14 * dt;
+        player.runCycle += (gameSpeed / 28) * dt;
+
+        // Spawn Obstacles
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnObstacle();
+          const minGap = Math.max(0.82, 1.55 - (gameSpeed - 380) / 550);
+          spawnTimer = minGap + Math.random() * 0.65;
+        }
+
+        // Spawn Collectibles
+        collectTimer -= dt;
+        if (collectTimer <= 0) {
+          spawnCollectible();
+          collectTimer = 1.65 + Math.random() * 1.1;
+        }
+
+        // Update Obstacles & Collisions
+        const px = player.x + 10;
+        const py = player.y + 10;
+        const pw = player.w - 20;
+        const ph = player.h - 14;
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.x -= gameSpeed * dt;
+          if (intersects(px, py, pw, ph, o.x + 6, o.y + 6, o.w - 12, o.h - 8)) {
+            triggerGameOver(o);
+            return;
+          }
+          if (o.x + o.w < -40) obstacles.splice(i, 1);
+        }
+
+        // Update Collectibles
+        for (let i = collectibles.length - 1; i >= 0; i--) {
+          const c = collectibles[i];
+          c.x -= gameSpeed * dt;
+          if (intersects(player.x, player.y, player.w, player.h, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2)) {
+            score += c.points;
+            sfxCollect();
+            addFloatingText(c.x, c.y - 16, c.label, c.color);
+            collectibles.splice(i, 1);
+            continue;
+          }
+          if (c.x < -50) collectibles.splice(i, 1);
+        }
+
+        // Floating texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.life -= dt * 1.15;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        // Victory Check at 2027
+        if (!endlessMode && score >= TARGET_SCORE) {
+          score = TARGET_SCORE;
+          triggerVictory();
+          return;
+        }
+
+        updateHUD();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        drawBackground();
+
+        // Draw entities
+        collectibles.forEach(drawCollectible);
+        obstacles.forEach(drawObstacle);
+        drawSantaDevOps();
+
+        // Floating text popups
+        floatingTexts.forEach((ft) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life);
+          ctx.font = 'bold 15px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        });
+
+        // Draw Confetti on top
+        confetti.forEach((cf) => {
+          ctx.save();
+          ctx.translate(cf.x, cf.y);
+          ctx.rotate(cf.rot);
+          ctx.fillStyle = cf.color;
+          if (cf.shape === 'rect') {
+            ctx.fillRect(-cf.size / 2, -cf.size / 3, cf.size, cf.size * 0.65);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, cf.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+      }
+
+      function gameLoop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+        lastTime = timestamp;
+
+        update(dt);
+        draw();
+        requestAnimationFrame(gameLoop);
+      }
+
+      // --- Event Listeners ---
+      window.addEventListener('resize', resize);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          if (gameState === 'playing') jump();
+          else if (gameState === 'start') startGame(false);
+          else if (gameState === 'gameover') startGame(endlessMode);
+        }
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (gameState === 'playing') {
+          e.preventDefault();
+          jump();
+        }
+      });
+
+      startBtn.addEventListener('click', () => startGame(false));
+      retryBtn.addEventListener('click', () => startGame(endlessMode));
+      endlessBtn.addEventListener('click', () => startGame(true));
+      replay2027Btn.addEventListener('click', () => startGame(false));
+
+      quickCardBtn.addEventListener('click', triggerVictory);
+      skipToGreetingBtnStart.addEventListener('click', triggerVictory);
+      skipToGreetingBtnOver.addEventListener('click', triggerVictory);
+
+      muteBtn.addEventListener('click', () => {
+        muted = !muted;
+        muteBtn.textContent = muted ? '🔇' : '🔊';
+      });
+
+      // --- Boot ---
+      bestValEl.textContent = highScore;
+      resize();
+      initEnvironment();
+      requestAnimationFrame(gameLoop);
+    })();
+  </script>
+</body>
+</html>
